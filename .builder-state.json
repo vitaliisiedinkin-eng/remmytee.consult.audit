@@ -1,0 +1,17 @@
+{
+  "phase": "scaffold_cloned",
+  "updated_at": "2026-06-28T18:00:03.536808+00:00",
+  "slug": "remmytee-tech-edge",
+  "type": "service",
+  "package": "remmytee.consult.audit",
+  "prefix": "ZPOHS",
+  "app_name": "Remmytee Tech Edge",
+  "task_gid": "1214165979738936",
+  "task_name": "GB Gmail2 C133 - отлега 7 дней",
+  "asana_url": "https://app.asana.com/1/1208304498069546/project/1211782465256228/task/1214165979738936",
+  "domain": "https://remmytee.life",
+  "company": "REMMYTEE LTD",
+  "repo_url": "https://github.com/ArtCode379/remmytee-tech-edge",
+  "quality_status": "not_run",
+  "build_status": "not_run"
+}

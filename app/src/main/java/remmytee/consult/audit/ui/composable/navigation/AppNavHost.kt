@@ -103,7 +103,13 @@ fun AppNavHost(
         }
 
         composable<NavRoute.Bookings> {
-            BookingsScreen()
+            BookingsScreen(
+                onBrowseServices = {
+                    navController.navigate(NavRoute.Home) {
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable<NavRoute.Settings> {

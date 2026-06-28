@@ -6,14 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import remmytee.consult.audit.data.entity.BookingEntity
-import remmytee.consult.audit.data.repository.BookingRepository
-import remmytee.consult.audit.ui.state.DataUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import remmytee.consult.audit.data.entity.BookingEntity
+import remmytee.consult.audit.data.repository.BookingRepository
+import remmytee.consult.audit.ui.state.DataUiState
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
@@ -28,21 +28,27 @@ class CheckoutViewModel(
     val emailInvalidState: StateFlow<Boolean>
         get() = _emailInvalidState.asStateFlow()
 
-    var customerFirstName by mutableStateOf("")
+    var customerName by mutableStateOf("")
         private set
 
-    var customerLastName by mutableStateOf("")
+    var customerPhone by mutableStateOf("")
         private set
 
     var customerEmail by mutableStateOf("")
         private set
 
-    fun updateCustomerFirstName(input: String) {
-        customerFirstName = input
+    var preferredDate by mutableStateOf("")
+        private set
+
+    var notes by mutableStateOf("")
+        private set
+
+    fun updateCustomerName(input: String) {
+        customerName = input
     }
 
-    fun updateCustomerLastName(input: String) {
-        customerLastName = input
+    fun updateCustomerPhone(input: String) {
+        customerPhone = input
     }
 
     fun updateCustomerEmail(input: String) {
@@ -52,15 +58,24 @@ class CheckoutViewModel(
         }
     }
 
+    fun updatePreferredDate(input: String) {
+        preferredDate = input
+    }
+
+    fun updateNotes(input: String) {
+        notes = input
+    }
+
     fun placeBooking(serviceId: Int) {
         viewModelScope.launch {
             if (isEmailValid()) {
                 _emailInvalidState.update { false }
+                val names = customerName.trim().split(Regex("\\s+"), limit = 2)
                 val booking = BookingEntity(
                     serviceId = serviceId,
                     bookingNumber = generateBookingsNumber(),
-                    customerFirstName = customerFirstName,
-                    customerLastName = customerLastName,
+                    customerFirstName = names.firstOrNull().orEmpty(),
+                    customerLastName = names.getOrNull(1).orEmpty(),
                     customerEmail = customerEmail,
                     timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES),
                 )

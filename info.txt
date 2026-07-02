@@ -1,0 +1,6 @@
+name=Remmytee Tech Edge
+bundle=remmytee.consult.audit
+organization=REMMYTEE LTD
+alias=key
+pwd=!$%K_%&:Zx<+Uo7e
+key-pwd=<zHNY)e>K?-iz7)!

@@ -207,7 +207,7 @@ private fun OnboardingPage(page: OnboardingContent) {
                 contentDescription = stringResource(page.titleRes),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(width = 180.dp, height = 120.dp)
+                    .height(320.dp)
                     .background(Color.Transparent),
             )
         }

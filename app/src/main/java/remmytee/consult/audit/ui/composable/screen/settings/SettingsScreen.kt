@@ -82,11 +82,6 @@ fun SettingsScreenContent(modifier: Modifier = Modifier) {
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        SettingsSection(title = "Legal") {
-            SettingsRow(label = "Website", value = supportUrl)
-        }
     }
 }
 

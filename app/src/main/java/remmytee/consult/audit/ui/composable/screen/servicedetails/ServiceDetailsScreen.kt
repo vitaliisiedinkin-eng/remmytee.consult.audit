@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -30,9 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,8 +96,6 @@ private fun ServicesDetailsPopulated(
     modifier: Modifier = Modifier,
     onNavigateToCheckout: (serviceId: Int) -> Unit,
 ) {
-    var selectedSlot by remember(service.id) { mutableStateOf(service.availableTime?.firstOrNull()?.toString().orEmpty()) }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -185,27 +178,6 @@ private fun ServicesDetailsPopulated(
                                 modifier = Modifier.padding(start = 10.dp),
                             )
                         }
-                    }
-                }
-            }
-            item {
-                Text(
-                    text = "Available slots",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 8.dp),
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(service.availableTime.orEmpty()) { slot ->
-                        val slotText = slot.toString()
-                        FilterChip(
-                            selected = selectedSlot == slotText,
-                            onClick = { selectedSlot = slotText },
-                            label = { Text(slotText) },
-                        )
                     }
                 }
             }

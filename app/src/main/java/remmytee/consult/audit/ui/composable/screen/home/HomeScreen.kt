@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.CloudQueue
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -34,10 +36,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -55,6 +62,7 @@ import remmytee.consult.audit.ui.theme.RemmyteeChipBackground
 import remmytee.consult.audit.ui.theme.RemmyteeChipContent
 import remmytee.consult.audit.ui.theme.RemmyteeGradientEnd
 import remmytee.consult.audit.ui.theme.RemmyteeGradientStart
+import remmytee.consult.audit.ui.theme.RemmyteeOnSurface
 import remmytee.consult.audit.ui.viewmodel.ServiceViewModel
 
 @Composable
@@ -104,7 +112,9 @@ private fun ServicesPopulated(
     onNavigateToServiceDetails: (serviceId: Int) -> Unit,
 ) {
     val categories = services.map { it.category }.distinct()
-    val featured = services.take(4)
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
+    val filteredServices =
+        selectedCategory?.let { cat -> services.filter { it.category == cat } } ?: services
     val articles = services.distinctBy { it.articleTitle }.take(3)
 
     LazyColumn(
@@ -125,37 +135,24 @@ private fun ServicesPopulated(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(categories) { category ->
-                    CategoryCard(category = category)
+                    CategoryCard(
+                        category = category,
+                        selected = selectedCategory == category,
+                        onClick = {
+                            selectedCategory = if (selectedCategory == category) null else category
+                        }
+                    )
                 }
             }
         }
         item {
-            SectionTitle(title = "Featured Services")
+            SectionTitle(title = "Services")
         }
-        items(featured) { service ->
+        items(filteredServices) { service ->
             ServiceCard(
                 service = service,
                 onClick = { onNavigateToServiceDetails(service.id) },
             )
-        }
-        item {
-            SectionTitle(title = "Portfolio")
-        }
-        item {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(services.take(5)) { service ->
-                    PortfolioCard(service = service)
-                }
-            }
-        }
-        item {
-            SectionTitle(title = "Knowledge Base")
-        }
-        items(articles) { service ->
-            ArticleCard(service = service)
         }
     }
 }
@@ -214,33 +211,34 @@ private fun SectionTitle(title: String) {
     )
 }
 
+
+
 @Composable
-private fun CategoryCard(category: String) {
+private fun CategoryCard(category: String, selected: Boolean, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = CardDefaults.outlinedCardBorder(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        modifier = Modifier.size(width = 126.dp, height = 108.dp),
+        onClick = onClick,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(14.dp),
+//            verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = RemmyteeChipBackground,
+                color = Color.Transparent,
             ) {
                 Icon(
                     imageVector = iconForCategory(category),
                     contentDescription = null,
-                    tint = RemmyteeChipContent,
                     modifier = Modifier
                         .padding(10.dp)
-                        .size(28.dp),
+                        .size(28.dp)
+
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -248,7 +246,7 @@ private fun CategoryCard(category: String) {
                 text = category,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -308,69 +306,6 @@ private fun ServiceCard(service: ServiceModel, onClick: () -> Unit) {
                     fontWeight = FontWeight.SemiBold,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun PortfolioCard(service: ServiceModel) {
-    Card(
-        modifier = Modifier.size(width = 260.dp, height = 190.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = CardDefaults.outlinedCardBorder(),
-    ) {
-        Box {
-            AsyncImage(
-                model = service.imageUrl,
-                contentDescription = service.portfolioTitle,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(96.dp),
-            )
-        }
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                text = service.portfolioTitle,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = service.portfolioSummary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ArticleCard(service: ServiceModel) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = CardDefaults.outlinedCardBorder(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = service.articleTitle,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = service.articleSummary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

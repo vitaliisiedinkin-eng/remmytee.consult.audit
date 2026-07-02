@@ -68,7 +68,6 @@ fun CheckoutScreen(
     val isButtonEnabled by remember {
         derivedStateOf {
             viewModel.customerName.isNotBlank() &&
-                viewModel.customerPhone.isNotBlank() &&
                 viewModel.customerEmail.isNotBlank() &&
                 viewModel.preferredDate.isNotBlank()
         }
@@ -85,7 +84,6 @@ fun CheckoutScreen(
         serviceName = service?.name.orEmpty(),
         servicePrice = service?.price ?: 0.0,
         customerName = viewModel.customerName,
-        customerPhone = viewModel.customerPhone,
         customerEmail = viewModel.customerEmail,
         preferredDate = viewModel.preferredDate,
         notes = viewModel.notes,
@@ -108,7 +106,6 @@ private fun CheckoutContent(
     serviceName: String,
     servicePrice: Double,
     customerName: String,
-    customerPhone: String,
     customerEmail: String,
     preferredDate: String,
     notes: String,
@@ -189,14 +186,6 @@ private fun CheckoutContent(
             labelText = "Name",
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        CheckoutTextField(
-            input = customerPhone,
-            onInputChange = onPhoneChanged,
-            labelText = "Phone",
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
         )
         Spacer(modifier = Modifier.height(12.dp))
         CheckoutTextField(

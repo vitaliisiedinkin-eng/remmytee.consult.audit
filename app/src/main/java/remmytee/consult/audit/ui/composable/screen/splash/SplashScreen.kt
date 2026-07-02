@@ -95,7 +95,7 @@ fun SplashScreenContent(
                 .alpha(alpha),
         ) {
             Image(
-                painter = painterResource(R.mipmap.ic_launcher),
+                painter = painterResource(R.drawable.icon),
                 contentDescription = stringResource(R.string.zpohs_app_name),
                 modifier = Modifier.size(112.dp),
             )
